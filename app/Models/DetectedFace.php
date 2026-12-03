@@ -12,13 +12,16 @@ class DetectedFace
         public readonly int $ymax,
         public readonly int $xmax,
         public bool $blurred = true,
+        public readonly bool $isUser = false,
+        public readonly int $confidence = 0,
     ) {}
 
-    /**
-     * Build a validated DetectedFace from a Gemini response item.
-     */
-    public static function fromGeminiItem(array $item, int $index): ?self
-    {
+    public static function fromGeminiItem(
+        array $item,
+        int $index,
+        bool $hasReferenceFace = false,
+        int $minConfidence = 90,
+    ): ?self {
         $box = $item['box_2d'] ?? null;
 
         if (!is_array($box) || count($box) !== 4) {
@@ -38,7 +41,6 @@ class DetectedFace
         $ymax = $clamp($box[2]);
         $xmax = $clamp($box[3]);
 
-        // Ensure proper ordering in case coordinates are swapped
         if ($ymin > $ymax) {
             [$ymin, $ymax] = [$ymax, $ymin];
         }
@@ -46,13 +48,21 @@ class DetectedFace
             [$xmin, $xmax] = [$xmax, $xmin];
         }
 
-        // Ignore degenerate/zero-area boxes
         if (($ymax - $ymin) < 2 || ($xmax - $xmin) < 2) {
             return null;
         }
 
+        $confidence = $hasReferenceFace
+            ? max(0, min(100, (int) round((float) ($item['user_match_confidence'] ?? 0))))
+            : 0;
+
+        // Strictly enforce the 90% threshold in PHP so uncertain matches stay blurred
+        $isUser = $hasReferenceFace && $confidence >= $minConfidence;
+
         $rawLabel = trim((string) ($item['label'] ?? ''));
-        $label = $rawLabel !== '' ? $rawLabel : 'Face ' . ($index + 1);
+        $label = $isUser
+            ? 'You'
+            : ($rawLabel !== '' && strtolower($rawLabel) !== 'you' ? $rawLabel : 'face_' . ($index + 1));
 
         return new self(
             id: 'face_' . ($index + 1),
@@ -61,7 +71,9 @@ class DetectedFace
             xmin: $xmin,
             ymax: $ymax,
             xmax: $xmax,
-            blurred: true,
+            blurred: !$isUser,
+            isUser: $isUser,
+            confidence: $confidence,
         );
     }
 
@@ -77,6 +89,8 @@ class DetectedFace
                 'xmax' => $this->xmax,
             ],
             'blurred' => $this->blurred,
+            'is_user' => $this->isUser,
+            'confidence' => $this->confidence,
         ];
     }
 }

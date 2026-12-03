@@ -37,6 +37,14 @@ return [
 
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-3-flash-preview'),
+        'thinking_level' => env('GEMINI_THINKING_LEVEL', 'MEDIUM'),
+        'user_match_confidence' => (int) env('GEMINI_USER_MATCH_CONFIDENCE', 90),
+    ],
+
+    'supabase' => [
+        'url' => rtrim((string) env('SUPABASE_URL', ''), '/'),
+        'key' => env('SUPABASE_KEY'),
+        'face_bucket' => env('SUPABASE_FACE_BUCKET', 'user-faces'),
     ],
 ];
