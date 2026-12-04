@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\RegistrationConfirmation;
 use App\Services\SupabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
 
@@ -74,11 +77,29 @@ class AuthController extends Controller
                 hashedPassword: Hash::make($validated['password']),
             );
 
+            $emailSent = true;
+            try {
+                Mail::to($user->email)->send(new RegistrationConfirmation([
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'profile_url' => route('profile.show'),
+                ]));
+            } catch (Throwable $mailException) {
+                $emailSent = false;
+                Log::warning('Registration confirmation email failed', [
+                    'email' => $user->email,
+                    'error' => $mailException->getMessage(),
+                ]);
+            }
+
             Auth::login($user);
             $request->session()->regenerate();
 
-            return redirect()->route('profile.show')
-                ->with('status', 'Account created! Upload your reference face below for Smart Auto-Blur.');
+            $statusMessage = $emailSent
+                ? 'Account created! Check ' . $user->email . ' for your confirmation email. Upload your reference face below for Smart Auto-Blur.'
+                : 'Account created, though the confirmation email could not be sent right now. You can still upload your reference face below.';
+
+            return redirect()->route('profile.show')->with('status', $statusMessage);
         } catch (Throwable $e) {
             return back()
                 ->withErrors(['email' => $e->getMessage()])

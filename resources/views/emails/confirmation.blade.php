@@ -30,11 +30,6 @@
             color: #818cf8;
             font-size: 24px;
         }
-        .header p {
-            color: #94a3b8;
-            font-size: 13px;
-            margin-top: 6px;
-        }
         .greeting {
             font-size: 16px;
             margin-bottom: 16px;
@@ -101,23 +96,23 @@
 
 <div class="container">
     <div class="header">
-        <h2>Registration</h2>
+        <h2>Registration Confirmed</h2>
     </div>
 
     <div class="greeting">
-        Hello <strong>{{ $data['full_name'] }}</strong>!
+        Hello <strong>{{ $data['username'] }}</strong>!
     </div>
 
     <p style="font-size: 14px; color: #cbd5e1; line-height: 1.5;">
-        Congratulations! You have successfully registered. We're excited to have you!
+        Congratulations! You have successfully registered for Smart Face Auto-Blur. We're excited to have you!
     </p>
 
     <div class="details-box">
-        <div class="details-title">📋 Registration Details</div>
+        <div class="details-title">Registration Details</div>
         <table class="details-table">
             <tr>
-                <td class="label">Name:</td>
-                <td class="value">{{ $data['full_name'] }}</td>
+                <td class="label">Username:</td>
+                <td class="value">{{ $data['username'] }}</td>
             </tr>
             <tr>
                 <td class="label">Email:</td>
@@ -127,20 +122,16 @@
     </div>
 
     <p style="font-size: 14px; color: #cbd5e1; line-height: 1.5;">
-        To complete your registration, please click the button below:
+        Next step: upload your reference face in your profile so Gemini keeps you unblurred automatically:
     </p>
 
     <div class="btn-container">
-        <a href="#" class="btn-confirm">Confirm My Registration</a>
+        <a href="{{ $data['profile_url'] ?? url('/profile') }}" class="btn-confirm">Go to My Profile</a>
     </div>
 
-    <p style="font-size: 12px; color: #94a3b8; font-weight: 600; text-align: center;">
-        Important: Please confirm your registration within 7 days.
-    </p>
-
     <div class="footer">
-        Thank you for choosing us!<br>
-        If you have any questions, ask ChatGPT, or Claude, or Gemini, or any AI of your choice!</a>
+        Thank you for choosing Smart Face Auto-Blur!<br>
+        Team 10 Cloud Computing 2026
     </div>
 </div>
 
