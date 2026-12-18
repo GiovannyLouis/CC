@@ -29,17 +29,25 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "${SSH_USER}@${SSH_HOST}" '
+          echo "Connecting via SSH..."
+          ssh -i ~/.ssh/deploy_key \
+              -p "${SSH_PORT:-22}" \
+              -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=15 \
+              "${SSH_USER}@${SSH_HOST}" '
             set -e
             APP_DIR="/home/giovannyla-id/htdocs/id.giovannyla.my.id"
             git config --global --get-all safe.directory | grep -qxF "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
             cd "$APP_DIR"
+            echo "Pulling latest code..."
             git pull origin main
+            echo "Installing Composer dependencies..."
             composer install --no-dev --optimize-autoloader --no-interaction
+            echo "Refreshing Laravel caches..."
             php artisan optimize:clear
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
+            echo "Deploy finished!"
           '
